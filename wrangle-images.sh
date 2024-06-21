@@ -21,7 +21,8 @@ echo "Looking in: ${ifold}" >&2
 echo "For hashes: ${ihash}" >&2
 
 for rt in $( grep "^${ihash}|" "${ifold}/images-tags.lst" )
-  do i=$( echo ${rt} | cut -d'|' -f 1 )
+do
+  i=$( echo ${rt} | cut -d'|' -f 1 )
   OIFS="${IFS}"
   IFS=','
     ts=$( echo ${rt} | cut -d'|' -f 2 )
@@ -42,4 +43,5 @@ for rt in $( grep "^${ihash}|" "${ifold}/images-tags.lst" )
       docker tag "${i}" "${t}" 
     fi
   done
+
 done
