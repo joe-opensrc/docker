@@ -7,6 +7,7 @@ dryrun=
 
 ifold="."
 ihash=".\+"
+rfile="images-tags.lst"
 
 OPTIND=
 while getopts 'd:h:n' flag
@@ -20,8 +21,8 @@ do
   OPTIND=
 done
 
-echo "Looking in: ${ifold}" >&2
-echo "For hashes: ${ihash}" >&2
+echo -ne "Looking in: ${ifold}/${rfile}\n"   >&2
+echo -ne "For hashes: ${ihash}\n\n" >&2
 
 for rt in $( grep "^${ihash}|" "${ifold}/images-tags.lst" )
 do
@@ -35,7 +36,8 @@ do
   then
     read -p "Couldn't find tags; pausing..." >&2
   else 
-    read -p "Restore: ${rt}"
+    read -p "INPT¦ Restore: ${rt}?"
+    echo -n "ACTN¦ "
     ${dryrun} docker load -i "${ifold}/${i}"
   fi
 
@@ -43,7 +45,7 @@ do
   do 
     if [[ "${t}" != "<none>:<none>" ]]
     then 
-      docker tag "${i}" "${t}" 
+      echo -n "ACTN¦ "
       ${dryrun} docker tag "${i}" "${t}" 
     fi
   done
