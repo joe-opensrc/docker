@@ -4,16 +4,18 @@
 # docker images --format '{{ .ID }}|{{ .Repository }}:{{ .Tag }}' | awk_flatten0r -F'|' -p 1 -o 2
 
 dryrun=
+force=
 
 ifold="."
 ihash=".\+"
 rfile="images-tags.lst"
 
 OPTIND=
-while getopts 'd:h:n' flag
+while getopts 'd:fh:n' flag
 do
   case "${flag}" in
     d)  ifold="${OPTARG%%/}";;
+    f)  force=0;;
     h)  ihash="${OPTARG}";;
     n)  dryrun=echo; echo -ne "\n*** DRY-RUN ***\n\n";;
     \?)  echo -ne "\n  $( basename ${0} ) -d <dir> [ -h <hash> ]\n\n"; exit 1;;
