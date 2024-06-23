@@ -3,15 +3,18 @@
 # images db is created with:
 # docker images --format '{{ .ID }}|{{ .Repository }}:{{ .Tag }}' | awk_flatten0r -F'|' -p 1 -o 2
 
+dryrun=
+
 ifold="."
 ihash=".\+"
 
 OPTIND=
-while getopts 'd:h:' flag
+while getopts 'd:h:n' flag
 do
   case "${flag}" in
     d)  ifold="${OPTARG%%/}";;
     h)  ihash="${OPTARG}";;
+    n)  dryrun=echo; echo -ne "\n*** DRY-RUN ***\n\n";;
   esac
   shift $(( ${OPTIND} - 1 ))
   OPTIND=
@@ -33,7 +36,7 @@ do
     read -p "Couldn't find tags; pausing..." >&2
   else 
     read -p "Restore: ${rt}"
-    docker load -i "${ifold}/${i}"
+    ${dryrun} docker load -i "${ifold}/${i}"
   fi
 
   for t in ${ts[@]} 
@@ -41,6 +44,7 @@ do
     if [[ "${t}" != "<none>:<none>" ]]
     then 
       docker tag "${i}" "${t}" 
+      ${dryrun} docker tag "${i}" "${t}" 
     fi
   done
 
