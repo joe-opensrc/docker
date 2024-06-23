@@ -27,6 +27,7 @@ echo -ne "For hashes: ${ihash}\n\n" >&2
 
 for rt in $( grep "^${ihash}|" "${ifold}/images-tags.lst" )
 do
+  restore=1
   i=$( echo ${rt} | cut -d'|' -f 1 )
   OIFS="${IFS}"
   IFS=','
@@ -37,9 +38,15 @@ do
   then
     read -p "Couldn't find tags; pausing..." >&2
   else 
-    read -p "INPT¦ Restore: ${rt}?"
-    echo -n "ACTN¦ "
-    ${dryrun} docker load -i "${ifold}/${i}"
+    gum confirm "Restore: ${rt}?"
+    restore=$?
+    if [[ ${restore} -eq 0 ]]
+    then  
+      echo -n "ACTN¦ "
+      ${dryrun} docker load -i "${ifold}/${i}"
+    else
+      break
+    fi
   fi
 
   for t in ${ts[@]} 
