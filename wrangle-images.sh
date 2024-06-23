@@ -16,6 +16,7 @@ do
     d)  ifold="${OPTARG%%/}";;
     h)  ihash="${OPTARG}";;
     n)  dryrun=echo; echo -ne "\n*** DRY-RUN ***\n\n";;
+    \?)  echo -ne "\n  $( basename ${0} ) -d <dir> [ -h <hash> ]\n\n"; exit 1;;
   esac
   shift $(( ${OPTIND} - 1 ))
   OPTIND=
