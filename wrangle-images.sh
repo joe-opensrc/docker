@@ -44,18 +44,20 @@ do
     then  
       echo -n "ACTN¦ "
       ${dryrun} docker load -i "${ifold}/${i}"
-    else
+
+      for t in ${ts[@]} 
+      do 
+        if [[ "${t}" != "<none>:<none>" ]]
+        then 
+          echo -n "ACTN¦ "
+          ${dryrun} docker tag "${i}" "${t}" 
+        fi
+      done
+
+    elif [[ ${restore} -eq 130 ]]
+    then
       break
     fi
+
   fi
-
-  for t in ${ts[@]} 
-  do 
-    if [[ "${t}" != "<none>:<none>" ]]
-    then 
-      echo -n "ACTN¦ "
-      ${dryrun} docker tag "${i}" "${t}" 
-    fi
-  done
-
 done
