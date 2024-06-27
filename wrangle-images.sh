@@ -30,42 +30,106 @@ do
   OPTIND=
 done
 
-echo -ne "Looking in: ${ifold}/${rfile}\n"   >&2
-echo -ne "For hashes: ${ihash}\n\n" >&2
+rpath="${ifold}/${rfile}"
 
-for rt in $( grep "^${ihash}|" "${ifold}/images-tags.lst" )
-do
-  restore=1
-  i=$( echo ${rt} | cut -d'|' -f 1 )
-  OIFS="${IFS}"
-  IFS=','
-    ts=$( echo ${rt} | cut -d'|' -f 2 )
-  IFS="${OIFS}"
-
-  if [[ "x${ts}" == "x" ]]
+function parseRepoFile(){
+  local list=${1}
+  if [[ ${list} -eq 0 ]]
   then
-    read -p "Couldn't find tags; pausing..." >&2
-  else 
-    gum confirm "Restore: ${rt}?"
-    restore=$?
-    if [[ ${restore} -eq 0 ]]
-    then  
-      echo -n "ACTN¦ "
-      ${dryrun} docker load -i "${ifold}/${i}"
+    cat "${ifold}/${rfile}" | sort -t'|' -k 2 | gum choose --no-limit
+  else
+    grep "^${ihash}|" "${ifold}/${rfile}" | sort -t'|' -k 2
+  fi
+}
 
-      for t in ${ts[@]} 
-      do 
-        if [[ "${t}" != "<none>:<none>" ]]
-        then 
-          echo -n "ACTN¦ "
-          ${dryrun} docker tag "${i}" "${t}" 
-        fi
-      done
+function generateRepoFile() {
+  # echo -ne "INFO¦ "
+  echo -ne "INFO¦ Attempting to generate backup repo file: ${rpath}\n"
+  if [[ -r "${rpath}" ]]
+  then
+    echo -ne "INFO¦ Cowardly refusing to overwrite the existing file\n"
+    exit 3
+  fi
 
-    elif [[ ${restore} -eq 130 ]]
+  docker images --format '{{ .ID }}|{{ .Repository }}:{{ .Tag }}' | awk_flatten0r -F'|' -p 1 -o 2 | tee "${rpath}" 1>&2
+  echo -ne "ACTN¦ Repo file created\n"
+
+  for i in $( docker images -q )
+  do
+    rt="$( grep ${i} ${rpath} | cut -d'|' -f 2 )"
+    local imsg="${rt} to ${ifold}/${i}"
+
+    gum confirm "Backup: (${i}) ${rt} (ctrl-c to quit)?"
+    doBackup=${?}
+    if [[ ${doBackup} -eq 0 ]]
+    then
+      gum spin --title "Saving docker image: ${imsg}" -- docker save -o "${i}" "${i}" && echo "INFO¦ Docker image saved: ${imsg}"
+    elif [[ ${doBackup} -eq 130 ]]
     then
       break
+    else
+      echo -ne "INFO¦ skipping backup of image: ${imsg}\n"
     fi
+  done
+  echo -ne "INFO¦ Images saved to: ${ifold}"
+}
 
+function restoreImages() {
+
+  echo -ne "Looking in: ${rpath}\n"   >&2
+  echo -ne "For hashes: ${ihash}\n" >&2
+
+  if [[ ! -r "${rpath}" ]]
+  then
+    echo -ne "\nCannot find repofile! ${rpath}\n\n" >&2
+    exit 2
   fi
-done
+
+
+
+  for rt in $( parseRepoFile ${list} )
+  do
+    restore=${force:-1}
+    i=$( echo ${rt} | cut -d'|' -f 1 )
+    OIFS="${IFS}"
+    IFS=','
+      ts=$( echo ${rt} | cut -d'|' -f 2 )
+    IFS="${OIFS}"
+
+    if [[ -z "${ts}" ]]
+    then
+      read -p "Couldn't find tags; pausing..." >&2
+    else
+      gum confirm "Restore: ${rt} (ctrl-c to quit)?"
+      restore=$?
+      if [[ ${restore} -eq 0 ]]
+      then
+        echo -n "ACTN¦ "
+        ${dryrun} docker load -i "${ifold}/${i}"
+
+        for t in "${ts[@]}"
+        do
+          if [[ "${t}" != "<none>:<none>" ]]
+          then
+            ${dryrun} docker tag "${i}" "${t}"
+            echo -ne "ACTN¦ Tagged image ${i} as ${t}\n"
+          fi
+        done
+
+      elif [[ ${restore} -eq 130 ]]
+      then
+        break
+      else
+        echo -ne "INFO¦ refusing to restore image-tag: ${rt}\n"
+      fi
+
+    fi
+  done
+}
+
+if [[ ${doBackup} -eq 0 ]]
+then
+  generateRepoFile
+else
+  restoreImages
+fi
