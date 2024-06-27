@@ -15,13 +15,15 @@ rfile="images-tags.lst"
 list=1
 
 OPTIND=
-while getopts 'd:fh:n' flag
+while getopts 'B3d:fh:ln' flag
 do
   case "${flag}" in
+    B)  doBackup=0;;
     d)  ifold="${OPTARG%%/}";;
     f)  force=0;;
     h)  ihash="${OPTARG}";;
     n)  dryrun=echo; echo -ne "\n*** DRY-RUN ***\n\n";;
+    l)  list=0;;
     \?)  echo -ne "\n  $( basename ${0} ) -d <dir> [ -h <hash> ]\n\n"; exit 1;;
   esac
   shift $(( ${OPTIND} - 1 ))
