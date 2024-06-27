@@ -4,11 +4,15 @@
 # docker images --format '{{ .ID }}|{{ .Repository }}:{{ .Tag }}' | awk_flatten0r -F'|' -p 1 -o 2
 
 dryrun=
-force=
+force=1
+
+doBackup=1
 
 ifold="."
 ihash=".\+"
 rfile="images-tags.lst"
+
+list=1
 
 OPTIND=
 while getopts 'd:fh:n' flag
