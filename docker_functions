@@ -51,20 +51,25 @@ function dps()
 # dnet -- list 'container_name|ip' for running containers; 'container_name|x.x.x.x' for those not connected to a network
 function dnet() {
 
-  ofs="|" 
-  vals_only=1 # TODO: logic needs improving to handle: '-g -v' => gateway value only
-  bridge=1
-  gways=1
+  local ofs="|"
+  local interf=1
+  local vals_only=1 # TODO: logic needs improving to handle: '-g -v' => gateway value only
+  local bridge=1
+  local gways=1
+  local print=1
 
   function usage() {
    cat <<-EOU
 
-  Usage: ${FUNCNAME[0]} [-O <ofs>] [-bfgv] [<container>...]
+  Usage: dnet [-O <ofs>] [-bfgv] [<container>...]
 
+    -N             := incl netns name
     -O <ofs>       := Output field separator
     -b             := include bridge names
+    -i             := interface name
     -f             := full info
     -g             := include gateway ips
+    -p             := print command; don't run it
     -v             := only values (i.e., ip address)
     <container>... := a list of specific containers 
                      \ Without specific names list all running containers.
@@ -72,19 +77,24 @@ function dnet() {
 EOU
   }
 
-  echo "${@}" | grep -q -e '--help' -e '-h' && usage && return 0
-  while getopts 'O:bfgv' flag 
+  # echo "${@}" | grep -q -e '--help' -e '-h' && usage && return 0
+  OPTIND=
+  while getopts 'FNO:bfghipv' flag 
   do
    case "${flag}" in
+    F) full=0;;
+    N) netns=0;;
     O) ofs="${OPTARG}";;
     b) bridge=0;;
-    f) bridge=0; gways=0; vals_only=1;;
+    f) bridge=0; gways=0; interf=0; vals_only=1;;
     g) gways=0;;
+    h) usage; return 0;;
+    i) interf=0;;
+    p) print=0;;
     v) vals_only=0;;
-    \?) usage; return 1;;
+    \?) echo "Unkown flag!"; usage; return 1;;
    esac
   shift $(( ${OPTIND} - 1 ))
-  OPTIND=
   done
 
 
@@ -126,8 +136,12 @@ EOU
   jq_filter="${jq_filter}, \"\n\""
 
   # run command
-  docker inspect "${@}" | jq -jc "${jq_filter}"
-
+  if [[ ${print} -eq 0 ]]
+  then
+    echo "docker inspect ${@} | jq -jc '${jq_filter}'"
+  else
+    docker inspect "${@}" | jq -jc "${jq_filter}"
+  fi
 }
 
 
