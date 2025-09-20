@@ -21,7 +21,25 @@ function dstart(){
 
 function dstop()
 {
+  local rmc=1
+  OPTIND=
+  while getopts 'D' flag
+  do
+    case "${flag}" in
+      D) rmc=0;;
+    esac
+    shift $(( ${OPTIND} - 1 ))
+    OPTIND=
+  done
+
   docker stop "${@}" 
+
+  # try rm container
+  if [[ ${rmc} -eq 0 ]]
+  then
+    docker rm "${@}"
+  fi
+
 } 
 
 
