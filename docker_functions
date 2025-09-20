@@ -167,6 +167,39 @@ function di() {
 
 }
 
+dtags(){ 
+
+  local verbose=1
+  local OPTIND=
+  while getopts 'v' flag
+  do
+    case "${flag}" in
+      v)  verbose=0;;
+    esac
+    shift $(( ${OPTIND} - 1 ))
+  done  
+
+  [[ ${#} -ne 1 ]] && { echo -ne "\n  ${FUNCNAME[0]} <repo/image>\n\n"; return 1 ;}
+  ri="${1}" 
+  
+  # if image name is not in the form: repo/image
+  # assume: library/image
+  rreg="/.+"
+  if [[ ! "${ri}" =~ ${rreg} ]]
+  then
+    ri="library/${ri}"
+  fi
+
+  if [[ ${verbose} -eq 0 ]] 
+  then
+    fdesc=$( wget -q -O- https://hub.docker.com/v2/repositories/${ri} | jq -cr '.full_description' )
+    echo -e "${fdesc}"
+  fi
+
+  wget -q -O- https://hub.docker.com/v2/repositories/${ri}/tags | jq -r '[ .results[] | select( .images[].architecture == "amd64" ) ] | sort_by( .last_updated ) | reverse[] | .name'
+
+}
+
 function docker_registry() {
 
   local U="http://localhost:5000"
