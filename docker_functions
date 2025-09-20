@@ -42,6 +42,12 @@ function dstop()
 
 } 
 
+function dps()
+{
+  docker ps --format '{{ .Names }}|{{ .ID }}|{{ .Image }}|{{ .Status }}|{{ .Ports }}|{{ .Command }}' "${@}" | column -s'|' -t
+  # docker ps --format '{{ . | json}}' "${@}" | jq -r '{ Names, ID, Image, Status, Ports, Command } | join("|")' | column -n json -s'|' -t  
+}
+
 
 # dnet -- list 'container_name|ip' for running containers; 'container_name|x.x.x.x' for those not connected to a network
 function dnet() {
