@@ -1,6 +1,6 @@
 
 # generic docker aliases to save fingers
-alias da="docker ps -a"
+alias da="dps -a"
 alias diz="di | fzfr --header-lines=1 | afs -o 1,2 | sed -e 's/ \+/:/'"
 alias dp="docker pull"
 alias dr="docker run -it "
