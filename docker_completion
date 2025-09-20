@@ -48,7 +48,7 @@ function _container_names_filter(){
     #list all running container names for specified functions
     dnet)
       COMPREPLY+=( $( compgen -W "-O -b -g -v" -- "${cur}" ) );&
-    dstop|dex)  containers=( "$( docker ps --format '{{.Names}}' --filter status=running )" );;
+    dstop|dex|dlog)  containers=( "$( docker ps --format '{{.Names}}' --filter status=running )" );;
     dstart)     containers=( "$( docker ps --format '{{.Names}}' --filter status=exited --filter status=paused )" );;
     #for each word already seen     
     *) for w in "${words[@]}"
@@ -72,5 +72,3 @@ complete -F _fun dnet
 complete -F _container_names_filter dstart 
 complete -F _container_names_filter dstop 
 complete -F _container_names_filter dex 
-
-
