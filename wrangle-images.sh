@@ -15,15 +15,16 @@ rfile="images-tags.lst"
 list=1
 
 OPTIND=
-while getopts 'B3d:fh:ln' flag
+while getopts 'Bd:fhi:ln' flag
 do
   case "${flag}" in
     B)  doBackup=0;;
     d)  ifold="${OPTARG%%/}";;
     f)  force=0;;
-    h)  ihash="${OPTARG}";;
-    n)  dryrun=echo; echo -ne "\n*** DRY-RUN ***\n\n";;
+    h)  echo -ne "\n  usg: wrangle-images.sh [-B] [-fghln] [-d <idir>] [-i <hash>]\n\n"; exit 0;;
+    i)  ihash="${OPTARG}";;
     l)  list=0;;
+    n)  dryrun=echo; echo -ne "\n*** DRY-RUN ***\n\n";;
     \?)  echo -ne "\n  $( basename ${0} ) -d <dir> [ -h <hash> ]\n\n"; exit 1;;
   esac
   shift $(( ${OPTIND} - 1 ))
